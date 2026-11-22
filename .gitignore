@@ -1,3 +1,15 @@
 node_modules
 dist
+build
 *.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# локальные настройки агента
+.claude/settings.local.json
+
+# материалы курса (не часть проекта)
+DZdocumentation/

@@ -4,8 +4,10 @@ export type Answer = 'doing' | 'distracted' | 'done';
 export interface User {
   id: string;
   name: string;
-  passwordHash: string;
+  passwordHash: string; // для входа через Google — пустая строка
   createdAt: number;
+  provider?: 'password' | 'google'; // нет — старый аккаунт по паролю
+  email?: string; // только для входа через Google
 }
 
 export interface Settings {
@@ -20,6 +22,7 @@ export interface Goal {
   text: string;
   createdAt: number;
   doneAt?: number;
+  spentMs?: number; // сколько времени задача была текущей (закрытые отрезки)
 }
 
 export interface NudgeEvent {
@@ -39,6 +42,8 @@ export interface Session {
   status: 'active' | 'finished';
   goals: Goal[];
   events: NudgeEvent[];
+  currentGoalId?: string | null; // задача в фокусе; нет — первая невыполненная сверху
+  focusStartedAt?: number | null; // с какого момента идёт открытый отрезок текущей задачи
 }
 
 export const GUEST = 'guest';

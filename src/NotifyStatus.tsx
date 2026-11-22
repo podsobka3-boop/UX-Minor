@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Flex, Popover, Typography } from 'antd';
+import { Alert, Button, Flex, Popover, Switch, Typography } from 'antd';
 import { BellOutlined, DownloadOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { askPermission, showTestNotification } from './notify';
 import { canInstall, install, isInstalled, onInstallChange } from './install';
+import type { Settings } from './storage';
 
 type Perm = NotificationPermission | 'unsupported';
 const current = (): Perm => ('Notification' in window ? Notification.permission : 'unsupported');
@@ -33,20 +34,35 @@ function BannerHelp() {
   );
 }
 
-// Показывает, включены ли системные уведомления, и даёт их проверить.
-export default function NotifyStatus() {
-  const [perm, setPerm] = useState<Perm>(current);
-  const [installable, setInstallable] = useState(canInstall);
+// Разрешение на уведомления. Его могут поменять в настройках браузера —
+// перепроверяем при возврате в окно и раз в несколько секунд.
+const permListeners = new Set<() => void>();
+export const refreshNotifyPermission = () => permListeners.forEach((fn) => fn());
 
-  // Разрешение могут поменять в настройках браузера — перепроверяем при возврате во вкладку.
+export function useNotifyPermission() {
+  const [perm, setPerm] = useState<Perm>(current);
   useEffect(() => {
     const fn = () => setPerm(current());
+    permListeners.add(fn);
     window.addEventListener('focus', fn);
-    const off = onInstallChange(() => setInstallable(canInstall()));
+    const t = setInterval(fn, 3000);
     return () => {
+      permListeners.delete(fn);
       window.removeEventListener('focus', fn);
-      off();
+      clearInterval(t);
     };
+  }, []);
+  return perm;
+}
+
+// Показывает, включены ли системные уведомления, и даёт их проверить.
+export default function NotifyStatus() {
+  const perm = useNotifyPermission();
+  const [installable, setInstallable] = useState(canInstall);
+
+  useEffect(() => {
+    const off = onInstallChange(() => setInstallable(canInstall()));
+    return () => { off(); };
   }, []);
 
   if (perm === 'unsupported') {
@@ -60,7 +76,7 @@ export default function NotifyStatus() {
         showIcon
         icon={<BellOutlined />}
         message="Включи уведомления, чтобы вопросы приходили, даже когда ты в другой вкладке или программе."
-        action={<Button size="small" type="primary" onClick={async () => setPerm(await askPermission())}>Включить</Button>}
+        action={<Button size="small" type="primary" onClick={async () => { await askPermission(); refreshNotifyPermission(); }}>Включить</Button>}
       />
     );
   }
@@ -88,6 +104,24 @@ export default function NotifyStatus() {
         )}
         <Button size="small" onClick={showTestNotification}>Проверить</Button>
       </Flex>
+    </Flex>
+  );
+}
+
+// Содержимое всплывающего окна «Уведомления» в шапке: статус и демо-режим.
+export function NotifySettings({ settings, onSettings }: { settings: Settings; onSettings: (s: Settings) => void }) {
+  return (
+    <Flex vertical gap={16} style={{ width: 340 }}>
+      <NotifyStatus />
+      <label className="demo-row">
+        <span>
+          Демо-режим
+          <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+            Спрашивать через 5–15 секунд — чтобы показать вопрос, не дожидаясь минут
+          </Typography.Text>
+        </span>
+        <Switch checked={settings.demo} onChange={(demo) => onSettings({ ...settings, demo })} />
+      </label>
     </Flex>
   );
 }

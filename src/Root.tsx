@@ -1,59 +1,58 @@
-import { useEffect, useState } from 'react';
 import { App as AntApp, ConfigProvider, theme } from 'antd';
 import ruRU from 'antd/locale/ru_RU';
 import App from './App';
 
-const light = {
-  colorBgLayout: '#F7F5F0',
-  colorBgContainer: '#FFFFFF',
-  colorBgElevated: '#FFFFFF',
-  colorText: '#1F2328',
-  colorTextSecondary: '#6B7280',
-  colorBorder: '#E5E1D8',
-  colorBorderSecondary: '#E5E1D8',
-  colorPrimary: '#3B6E5A',
-  colorWarning: '#E8A33D',
-  colorSuccess: '#2F9E44',
-  colorError: '#C92A2A',
+// Токены из DESIGN.md, раздел 2. Только тёмная тема.
+export const C = {
+  page: '#1F1F22',
+  frame: '#101015',
+  tile: '#1B1B20',
+  tile2: '#26262C',
+  text: '#F1F0E1',
+  muted: '#8D8C84',
+  accent: '#506385',
+  stone: '#B0AFA6',
+  danger: '#D9776B',
 };
-const dark = {
-  colorBgLayout: '#1A1B1E',
-  colorBgContainer: '#25262B',
-  colorBgElevated: '#25262B',
-  colorText: '#E9ECEF',
-  colorTextSecondary: '#9AA0A6',
-  colorBorder: '#373A40',
-  colorBorderSecondary: '#373A40',
-  colorPrimary: '#6FAF94',
-  colorWarning: '#F2B85B',
-  colorSuccess: '#51CF66',
-  colorError: '#FF6B6B',
-};
-
-function useDarkMode() {
-  const query = '(prefers-color-scheme: dark)';
-  const [isDark, setDark] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const fn = (e: MediaQueryListEvent) => setDark(e.matches);
-    mq.addEventListener('change', fn);
-    return () => mq.removeEventListener('change', fn);
-  }, []);
-  return isDark;
-}
 
 export default function Root() {
-  const isDark = useDarkMode();
   return (
     <ConfigProvider
       locale={ruRU}
       theme={{
-        algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        algorithm: theme.darkAlgorithm,
         token: {
-          ...(isDark ? dark : light),
-          fontFamily: "'Inter', system-ui, sans-serif",
-          fontSize: 16,
-          borderRadius: 12,
+          colorBgLayout: C.frame,
+          colorBgContainer: C.tile,
+          colorBgElevated: C.tile,
+          colorText: C.text,
+          colorTextSecondary: C.muted,
+          colorTextPlaceholder: C.muted,
+          colorBorder: C.tile2,
+          colorBorderSecondary: C.tile2,
+          colorFillSecondary: C.tile2,
+          colorPrimary: C.accent,
+          colorInfo: C.accent,
+          colorWarning: C.stone,
+          colorSuccess: C.accent,
+          colorError: C.danger,
+          fontFamily: "'Martian Mono', ui-monospace, monospace",
+          fontSize: 14,
+          borderRadius: 0,
+          borderRadiusLG: 0,
+          borderRadiusSM: 0,
+          borderRadiusXS: 0,
+          boxShadow: 'none',
+          boxShadowSecondary: 'none',
+          // светлая кнопка (color="default" variant="solid") — кремовая, как в Ref1
+          colorBgSolid: C.text,
+          colorBgSolidHover: '#FFFFF4',
+          colorBgSolidActive: C.stone,
+        },
+        components: {
+          Button: { primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none', fontWeight: 400, solidTextColor: C.frame },
+          Modal: { contentBg: C.tile, headerBg: C.tile },
+          Slider: { railBg: '#3A3A42', railHoverBg: '#44444D', railSize: 4, trackBg: C.accent, trackHoverBg: C.accent, handleColor: C.text, handleActiveColor: C.text, dotBorderColor: C.tile2 },
         },
       }}
     >
